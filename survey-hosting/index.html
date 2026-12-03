@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小调研</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6f6f6f; --line:#e5e2da; --bg:#faf9f6; --card:#ffffff;
+    --accent:#8a6d3b; --accent-ink:#ffffff; --danger:#b3402e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:26px;line-height:1.35;margin:0 0 10px;font-weight:650}
+  .intro{color:var(--muted);margin:0 0 28px;font-size:15px;white-space:pre-wrap}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;margin:0 0 14px}
+  .q legend,.q .qt{font-size:16px;font-weight:600;margin:0 0 10px;padding:0}
+  fieldset.q{border:1px solid var(--line)}
+  label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+  label.opt:hover{background:#f4f1ea}
+  label.opt input{margin-top:5px;accent-color:var(--accent)}
+  .namebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px}
+  .namebox label{display:block;font-size:16px;font-weight:600;margin-bottom:10px}
+  input[type=text],input[type=password],textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;
+    font-family:inherit;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:64px}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;
+    padding:12px 26px;font-size:16px;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn.small{padding:6px 14px;font-size:13px}
+  .btn.danger{background:var(--danger)}
+  .msg{padding:14px 16px;border-radius:10px;background:#eef4e6;color:#3d5a1e;font-size:15px;margin:0 0 14px}
+  .msg.err{background:#f9e9e5;color:#8c2f1f}
+  .foot{margin-top:36px;text-align:center;color:var(--muted);font-size:12px}
+  .foot a{color:var(--muted);text-decoration:underline;cursor:pointer}
+  .hidden{display:none!important}
+  /* editor */
+  .eq{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:0 0 12px}
+  .eq .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .eq .row .grow{flex:1}
+  .iconbtn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--muted)}
+  .iconbtn:hover{color:var(--ink)}
+  .optrow{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+  .optrow .grow{flex:1}
+  .fieldlabel{font-size:13px;color:var(--muted);margin:14px 0 6px}
+  /* results */
+  table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f4f1ea;font-weight:600;white-space:nowrap}
+  .tablewrap{overflow-x:auto;border-radius:10px}
+  .tally{margin:0 0 8px;font-size:14px}
+  .bar{height:8px;background:#eee7d8;border-radius:4px;overflow:hidden;margin:3px 0 10px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  h2{font-size:19px;margin:26px 0 10px}
+  .small-note{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Fill view ===== -->
+  <section id="view-fill">
+    <h1 id="fill-title">小调研</h1>
+    <p class="intro" id="fill-intro"></p>
+    <div id="fill-notice"></div>
+    <form id="fill-form" class="hidden">
+      <div id="fill-questions"></div>
+      <div class="namebox">
+        <label for="fill-name">你的名字</label>
+        <input type="text" id="fill-name" maxlength="50" placeholder="怎么称呼你" autocomplete="name">
+      </div>
+      <button type="submit" class="btn" id="fill-submit">提交</button>
+    </form>
+    <div id="fill-done" class="msg hidden">谢谢，已经收到了。</div>
+  </section>
+
+  <!-- ===== Setup / edit view ===== -->
+  <section id="view-edit" class="hidden">
+    <h1>编辑问卷</h1>
+    <div id="setup-box" class="hidden">
+      <p class="intro">第一次使用：先设一个管理口令。以后编辑问卷、看结果都要用它，朋友看不到结果页。</p>
+      <div class="namebox">
+        <label for="setup-pass">管理口令（至少 4 位，自己记好）</label>
+        <input type="password" id="setup-pass" maxlength="64">
+      </div>
+    </div>
+    <div id="edit-locked" class="hidden">
+      <div class="namebox">
+        <label for="edit-pass">输入管理口令</label>
+        <input type="password" id="edit-pass" maxlength="64">
+      </div>
+      <button class="btn" id="edit-unlock">进入编辑</button>
+    </div>
+    <div id="editor" class="hidden">
+      <div class="fieldlabel">问卷标题</div>
+      <input type="text" id="ed-title" maxlength="80">
+      <div class="fieldlabel">开头说明</div>
+      <textarea id="ed-intro" maxlength="300"></textarea>
+      <div class="fieldlabel">问题（全部是单选）</div>
+      <div id="ed-questions"></div>
+      <button class="btn ghost small" id="ed-addq" type="button">＋ 加一个问题</button>
+      <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="ed-save" type="button">保存问卷</button>
+        <button class="btn ghost" id="ed-preview" type="button">去填写页看看</button>
+      </div>
+      <p class="small-note" id="ed-saved"></p>
+      <p class="small-note">保存后，把这一页的链接（zhuhong.me/survey-hosting）发给朋友就行。朋友看到的就是填写页。</p>
+    </div>
+  </section>
+
+  <!-- ===== Results view ===== -->
+  <section id="view-results" class="hidden">
+    <h1>调研结果</h1>
+    <div id="res-locked" class="hidden">
+      <div class="namebox">
+        <label for="res-pass">输入管理口令</label>
+        <input type="password" id="res-pass" maxlength="64">
+      </div>
+      <button class="btn" id="res-unlock">查看结果</button>
+    </div>
+    <div id="res-body" class="hidden">
+      <p class="intro" id="res-count"></p>
+      <div class="toolbar">
+        <button class="btn ghost small" id="res-refresh" type="button">刷新</button>
+        <button class="btn ghost small" id="res-csv" type="button">导出 CSV</button>
+        <button class="btn danger small" id="res-clear" type="button">清空答卷</button>
+      </div>
+      <div id="res-tallies"></div>
+      <h2>明细</h2>
+      <div class="tablewrap"><table id="res-table"></table></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <a id="link-fill">填写问卷</a> · <a id="link-edit">编辑问卷</a> · <a id="link-results">查看结果</a>
+  </div>
+</div>
+
+<script>
+const API = '/api/survey-hosting';
+const $ = (id) => document.getElementById(id);
+let CONFIG = null;         // public config {title, intro, questions:[{id,text,options}]}
+let INITIALIZED = false;
+let RESULTS = null;        // {config, responses}
+
+function adminKey(){ return sessionStorage.getItem('survey_admin') || ''; }
+function setAdminKey(k){ sessionStorage.setItem('survey_admin', k); }
+
+async function api(action, opts){
+  opts = opts || {};
+  const headers = Object.assign({}, opts.headers || {});
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(API + '?action=' + action, {
+    method: opts.method || 'GET',
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { code: j.error, status: r.status });
+  return j;
+}
+
+function show(view){
+  ['fill','edit','results'].forEach(v => $('view-' + v).classList.toggle('hidden', v !== view));
+  location.hash = view === 'fill' ? '' : view;
+}
+
+/* ---------- fill ---------- */
+function renderFill(){
+  if (!INITIALIZED || !CONFIG){
+    $('fill-title').textContent = '小调研';
+    $('fill-intro').textContent = '';
+    $('fill-notice').innerHTML = '<div class="msg">这份问卷还在准备中，过一会儿再来。</div>';
+    $('fill-form').classList.add('hidden');
+    return;
+  }
+  $('fill-title').textContent = CONFIG.title;
+  $('fill-intro').textContent = CONFIG.intro || '';
+  $('fill-notice').innerHTML = '';
+  const box = $('fill-questions');
+  box.innerHTML = '';
+  CONFIG.questions.forEach((q, qi) => {
+    const fs = document.createElement('fieldset');
+    fs.className = 'q';
+    const lg = document.createElement('legend');
+    lg.textContent = (qi + 1) + '. ' + q.text;
+    fs.appendChild(lg);
+    q.options.forEach((opt, oi) => {
+      const lab = document.createElement('label');
+      lab.className = 'opt';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = q.id; inp.value = oi;
+      lab.appendChild(inp);
+      lab.appendChild(document.createTextNode(opt));
+      fs.appendChild(lab);
+    });
+    box.appendChild(fs);
+  });
+  $('fill-form').classList.remove('hidden');
+  $('fill-done').classList.add('hidden');
+}
+
+$('fill-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('fill-name').value.trim();
+  if (!name){ alert('最后留个名字吧'); $('fill-name').focus(); return; }
+  const answers = {};
+  for (const q of CONFIG.questions){
+    const sel = document.querySelector('input[name="' + CSS.escape(q.id) + '"]:checked');
+    if (!sel){ alert('还有没选完的题：' + q.text); return; }
+    answers[q.id] = parseInt(sel.value, 10);
+  }
+  const btn = $('fill-submit');
+  btn.disabled = true; btn.textContent = '提交中…';
+  try {
+    await api('submit', { method: 'POST', body: { name, answers } });
+    $('fill-form').classList.add('hidden');
+    $('fill-done').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    alert('提交失败，请再试一次');
+  } finally {
+    btn.disabled = false; btn.textContent = '提交';
+  }
+});
+
+/* ---------- editor ---------- */
+let DRAFT = null;
+function newId(){ return 'q' + Date.now().toString(36) + Math.floor(Math.random() * 999); }
+
+function renderEditor(){
+  $('ed-title').value = DRAFT.title || '';
+  $('ed-intro').value = DRAFT.intro || '';
+  const box = $('ed-questions');
+  box.innerHTML = '';
+  DRAFT.questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'eq';
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="small-note">问题 ' + (qi + 1) + '</span>';
+    const spacer = document.createElement('span'); spacer.className = 'grow'; row.appendChild(spacer);
+    const up = document.createElement('button'); up.className = 'iconbtn'; up.type = 'button'; up.textContent = '↑';
+    up.onclick = () => { if (qi > 0){ [DRAFT.questions[qi-1], DRAFT.questions[qi]] = [DRAFT.questions[qi], DRAFT.questions[qi-1]]; syncDraftFromDom(); renderEditor(); } };
+    const down = document.createElement('button'); down.className = 'iconbtn'; down.type = 'button'; down.textContent = '↓';
+    down.onclick = () => { if (qi < DRAFT.questions.length - 1){ [DRAFT.questions[qi+1], DRAFT.questions[qi]] = [DRAFT.questions[qi], DRAFT.questions[qi+1]]; syncDraftFromDom(); renderEditor(); } };
+    const del = document.createElement('button'); del.className = 'iconbtn'; del.type = 'button'; del.textContent = '删除问题';
+    del.onclick = () => { if (confirm('删掉这个问题？')){ syncDraftFromDom(); DRAFT.questions.splice(qi, 1); renderEditor(); } };
+    row.append(up, down, del);
+    card.appendChild(row);
+    const qt = document.createElement('input');
+    qt.type = 'text'; qt.value = q.text; qt.maxLength = 200; qt.placeholder = '问题文字';
+    qt.dataset.qtext = qi;
+    card.appendChild(qt);
+    const optsBox = document.createElement('div');
+    optsBox.style.marginTop = '10px';
+    q.options.forEach((opt, oi) => {
+      const orow = document.createElement('div');
+      orow.className = 'optrow';
+      const oiInput = document.createElement('input');
+      oiInput.type = 'text'; oiInput.value = opt; oiInput.maxLength = 80; oiInput.placeholder = '选项';
+      oiInput.className = 'grow'; oiInput.dataset.qopt = qi + ':' + oi;
+      const odel = document.createElement('button');
+      odel.className = 'iconbtn'; odel.type = 'button'; odel.textContent = '×';
+      odel.onclick = () => { syncDraftFromDom(); DRAFT.questions[qi].options.splice(oi, 1); renderEditor(); };
+      orow.append(oiInput, odel);
+      optsBox.appendChild(orow);
+    });
+    const addOpt = document.createElement('button');
+    addOpt.className = 'iconbtn'; addOpt.type = 'button'; addOpt.textContent = '＋ 选项';
+    addOpt.onclick = () => { syncDraftFromDom(); DRAFT.questions[qi].options.push(''); renderEditor(); };
+    optsBox.appendChild(addOpt);
+    card.appendChild(optsBox);
+    box.appendChild(card);
+  });
+}
+
+function syncDraftFromDom(){
+  if (!DRAFT) return;
+  DRAFT.title = $('ed-title').value;
+  DRAFT.intro = $('ed-intro').value;
+  document.querySelectorAll('[data-qtext]').forEach((el) => {
+    const qi = parseInt(el.dataset.qtext, 10);
+    if (DRAFT.questions[qi]) DRAFT.questions[qi].text = el.value;
+  });
+  document.querySelectorAll('[data-qopt]').forEach((el) => {
+    const parts = el.dataset.qopt.split(':');
+    const qi = parseInt(parts[0], 10), oi = parseInt(parts[1], 10);
+    if (DRAFT.questions[qi]) DRAFT.questions[qi].options[oi] = el.value;
+  });
+}
+
+function openEditor(){
+  show('edit');
+  if (!INITIALIZED){
+    $('setup-box').classList.remove('hidden');
+    $('edit-locked').classList.add('hidden');
+    $('editor').classList.remove('hidden');
+    DRAFT = DRAFT || defaultDraft();
+    renderEditor();
+    return;
+  }
+  if (adminKey()){
+    $('setup-box').classList.add('hidden');
+    $('edit-locked').classList.add('hidden');
+    $('editor').classList.remove('hidden');
+    DRAFT = JSON.parse(JSON.stringify(CONFIG));
+    renderEditor();
+  } else {
+    $('setup-box').classList.add('hidden');
+    $('editor').classList.add('hidden');
+    $('edit-locked').classList.remove('hidden');
+  }
+}
+
+$('ed-addq').addEventListener('click', () => {
+  syncDraftFromDom();
+  DRAFT.questions.push({ id: newId(), text: '', options: ['', ''] });
+  renderEditor();
+});
+
+$('edit-unlock').addEventListener('click', async () => {
+  const pass = $('edit-pass').value;
+  if (!pass) return;
+  try {
+    await api('results', { headers: { 'x-passcode': pass } }); // cheap auth check
+    setAdminKey(pass);
+    openEditor();
+  } catch (e) { alert('口令不对'); }
+});
+
+$('ed-save').addEventListener('click', async () => {
+  syncDraftFromDom();
+  const clean = {
+    title: DRAFT.title.trim(),
+    intro: DRAFT.intro.trim(),
+    questions: DRAFT.questions
+      .map(q => ({ id: q.id, text: q.text.trim(), options: q.options.map(o => o.trim()).filter(Boolean) }))
+      .filter(q => q.text && q.options.length >= 2),
+  };
+  if (!clean.questions.length){ alert('至少要有一个问题，每个问题至少两个选项'); return; }
+  const btn = $('ed-save'); btn.disabled = true;
+  try {
+    if (!INITIALIZED){
+      const pass = $('setup-pass').value;
+      if (pass.length < 4){ alert('先设一个至少 4 位的管理口令'); btn.disabled = false; return; }
+      await api('setup', { method: 'POST', body: { passcode: pass, config: clean } });
+      setAdminKey(pass);
+      INITIALIZED = true;
+    } else {
+      await api('save', { method: 'POST', headers: { 'x-passcode': adminKey() }, body: { config: clean } });
+    }
+    CONFIG = clean;
+    $('ed-saved').textContent = '已保存 ' + new Date().toLocaleTimeString() + '，可以把链接发给朋友了。';
+    renderFill();
+  } catch (e) {
+    alert('保存失败：' + (e.code || e.message));
+  } finally { btn.disabled = false; }
+});
+
+$('ed-preview').addEventListener('click', () => { syncDraftFromDom(); show('fill'); });
+
+/* ---------- results ---------- */
+function openResults(){
+  show('results');
+  if (adminKey()){
+    $('res-locked').classList.add('hidden');
+    loadResults();
+  } else {
+    $('res-body').classList.add('hidden');
+    $('res-locked').classList.remove('hidden');
+  }
+}
+
+$('res-unlock').addEventListener('click', async () => {
+  const pass = $('res-pass').value;
+  if (!pass) return;
+  setAdminKey(pass);
+  const ok = await loadResults(true);
+  if (!ok){ sessionStorage.removeItem('survey_admin'); alert('口令不对'); }
+});
+
+async function loadResults(fromUnlock){
+  try {
+    RESULTS = await api('results', { headers: { 'x-passcode': adminKey() } });
+    $('res-locked').classList.add('hidden');
+    $('res-body').classList.remove('hidden');
+    renderResults();
+    return true;
+  } catch (e) {
+    if (!fromUnlock) { $('res-body').classList.add('hidden'); $('res-locked').classList.remove('hidden'); }
+    return false;
+  }
+}
+
+function renderResults(){
+  const cfg = RESULTS.config, resps = RESULTS.responses;
+  $('res-count').textContent = '共 ' + resps.length + ' 人填写。';
+  const tbox = $('res-tallies');
+  tbox.innerHTML = '';
+  cfg.questions.forEach((q, qi) => {
+    const counts = q.options.map(() => 0);
+    resps.forEach(r => { const v = r.answers[q.id]; if (Number.isInteger(v) && counts[v] !== undefined) counts[v]++; });
+    const h = document.createElement('h2');
+    h.textContent = (qi + 1) + '. ' + q.text;
+    tbox.appendChild(h);
+    q.options.forEach((opt, oi) => {
+      const pct = resps.length ? Math.round(counts[oi] / resps.length * 100) : 0;
+      const p = document.createElement('p');
+      p.className = 'tally';
+      p.textContent = opt + ' —— ' + counts[oi] + ' 人（' + pct + '%）';
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.innerHTML = '<i style="width:' + pct + '%"></i>';
+      tbox.append(p, bar);
+    });
+  });
+  const tbl = $('res-table');
+  tbl.innerHTML = '';
+  const thead = document.createElement('tr');
+  ['名字', '时间'].concat(cfg.questions.map(q => q.text)).forEach(h => {
+    const th = document.createElement('th'); th.textContent = h; thead.appendChild(th);
+  });
+  tbl.appendChild(thead);
+  resps.forEach(r => {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td'); tdName.textContent = r.name; tr.appendChild(tdName);
+    const tdTime = document.createElement('td');
+    tdTime.textContent = r.ts ? new Date(r.ts).toLocaleString('zh-CN', { hour12: false }) : '';
+    tr.appendChild(tdTime);
+    cfg.questions.forEach(q => {
+      const td = document.createElement('td');
+      const v = r.answers[q.id];
+      td.textContent = Number.isInteger(v) && q.options[v] ? q.options[v] : '—';
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+}
+
+$('res-refresh').addEventListener('click', () => loadResults());
+$('res-clear').addEventListener('click', async () => {
+  if (!confirm('清空全部答卷？题目不会动，只是删掉已收到的回答。')) return;
+  try {
+    await api('clear', { method: 'POST', headers: { 'x-passcode': adminKey() } });
+    loadResults();
+  } catch (e) { alert('清空失败'); }
+});
+$('res-csv').addEventListener('click', () => {
+  if (!RESULTS) return;
+  const cfg = RESULTS.config;
+  const esc = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const lines = [['名字', '时间'].concat(cfg.questions.map(q => q.text)).map(esc).join(',')];
+  RESULTS.responses.forEach(r => {
+    const row = [r.name, r.ts ? new Date(r.ts).toLocaleString('zh-CN', { hour12: false }) : '']
+      .concat(cfg.questions.map(q => { const v = r.answers[q.id]; return Number.isInteger(v) && q.options[v] ? q.options[v] : ''; }));
+    lines.push(row.map(esc).join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'survey-results.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* ---------- nav / init ---------- */
+$('link-fill').addEventListener('click', () => { renderFill(); show('fill'); });
+$('link-edit').addEventListener('click', openEditor);
+$('link-results').addEventListener('click', openResults);
+
+function defaultDraft(){
+  return {
+    title: 'Mac mini 新加坡托管 · 小调研',
+    intro: '想在新加坡家里做 Mac mini 托管，先听听朋友们的真实想法。几个单选题，最后留个名字，谢谢！',
+    questions: [
+      { id: newId(), text: '你现在用 Claude 等 AI 工具，最大的困扰是什么？', options: ['账号被封或担心被封', '网络不稳定、延迟高', '订阅付款不方便', '没什么困扰'] },
+      { id: newId(), text: '如果有一台放在新加坡真实家庭、固定住宅 IP 的 Mac mini（机器你买、归你，我负责托管照看），你会考虑吗？', options: ['会，正是我需要的', '感兴趣，看价格和细节', '暂时不会'] },
+      { id: newId(), text: '机器你更想怎么来？', options: ['自己买了寄过去托管', '直接租一台现成的', '都行，看哪个划算'] },
+      { id: newId(), text: '托管费每月多少你能接受？', options: ['¥699 以内', '¥999 左右', '¥1,499 左右', '¥2,000 以上也可以'] },
+      { id: newId(), text: '你最在意的是哪一点？', options: ['IP 干净、账号稳', '延迟低、用着顺', '价格便宜', '有人照看、机器不出问题'] },
+    ],
+  };
+}
+
+(async function init(){
+  try {
+    const j = await api('config');
+    INITIALIZED = !!j.initialized;
+    CONFIG = j.config;
+  } catch (e) {
+    $('fill-notice').innerHTML = '<div class="msg err">问卷暂时打不开（' + (e.code || '网络问题') + '），请稍后再试。</div>';
+    return;
+  }
+  renderFill();
+  const h = location.hash.replace('#', '');
+  if (h === 'edit') openEditor();
+  else if (h === 'results') openResults();
+})();
+</script>
+</body>
+</html>
