@@ -1,509 +1,1643 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小调研</title>
-<meta name="robots" content="noindex">
-<style>
-  :root{
-    --ink:#1a1a1a; --muted:#6f6f6f; --line:#e5e2da; --bg:#faf9f6; --card:#ffffff;
-    --accent:#8a6d3b; --accent-ink:#ffffff; --danger:#b3402e;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:640px;margin:0 auto;padding:40px 20px 64px}
-  h1{font-size:26px;line-height:1.35;margin:0 0 10px;font-weight:650}
-  .intro{color:var(--muted);margin:0 0 28px;font-size:15px;white-space:pre-wrap}
-  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;margin:0 0 14px}
-  .q legend,.q .qt{font-size:16px;font-weight:600;margin:0 0 10px;padding:0}
-  fieldset.q{border:1px solid var(--line)}
-  label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px}
-  label.opt:hover{background:#f4f1ea}
-  label.opt input{margin-top:5px;accent-color:var(--accent)}
-  .namebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px}
-  .namebox label{display:block;font-size:16px;font-weight:600;margin-bottom:10px}
-  input[type=text],input[type=password],textarea{
-    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;
-    font-family:inherit;background:#fff;color:var(--ink)}
-  textarea{resize:vertical;min-height:64px}
-  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;
-    padding:12px 26px;font-size:16px;cursor:pointer;font-family:inherit}
-  .btn:disabled{opacity:.5;cursor:default}
-  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-  .btn.small{padding:6px 14px;font-size:13px}
-  .btn.danger{background:var(--danger)}
-  .msg{padding:14px 16px;border-radius:10px;background:#eef4e6;color:#3d5a1e;font-size:15px;margin:0 0 14px}
-  .msg.err{background:#f9e9e5;color:#8c2f1f}
-  .foot{margin-top:36px;text-align:center;color:var(--muted);font-size:12px}
-  .foot a{color:var(--muted);text-decoration:underline;cursor:pointer}
-  .hidden{display:none!important}
-  /* editor */
-  .eq{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:0 0 12px}
-  .eq .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-  .eq .row .grow{flex:1}
-  .iconbtn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--muted)}
-  .iconbtn:hover{color:var(--ink)}
-  .optrow{display:flex;gap:8px;align-items:center;margin:0 0 8px}
-  .optrow .grow{flex:1}
-  .fieldlabel{font-size:13px;color:var(--muted);margin:14px 0 6px}
-  /* results */
-  table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
-  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
-  th{background:#f4f1ea;font-weight:600;white-space:nowrap}
-  .tablewrap{overflow-x:auto;border-radius:10px}
-  .tally{margin:0 0 8px;font-size:14px}
-  .bar{height:8px;background:#eee7d8;border-radius:4px;overflow:hidden;margin:3px 0 10px}
-  .bar i{display:block;height:100%;background:var(--accent)}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-  h2{font-size:19px;margin:26px 0 10px}
-  .small-note{font-size:13px;color:var(--muted)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小调研</title>
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --card: #ffffff;
+      --soft: #f2efe9;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --border: #e6e0d6;
+      --border-strong: #c7bfb2;
+      --accent: #2c2825;
+      --accent-ink: #ffffff;
+      --ok: #2e6f4e;
+      --ok-soft: #edf6f1;
+      --danger: #b43c3c;
+      --danger-soft: #fdf2f2;
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    .page-wrap {
+      min-height: 100vh;
+      padding: 36px 16px 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .container--admin {
+      max-width: 960px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      box-shadow: 0 8px 30px rgba(28, 25, 23, 0.04);
+    }
+
+    .survey-header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .survey-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .survey-desc {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .question-block {
+      padding: 18px 0;
+      border-bottom: 1px dashed var(--border);
+      transition: background 0.2s ease;
+    }
+
+    .question-block:last-of-type {
+      border-bottom: none;
+    }
+
+    .question-block.has-error {
+      background: var(--danger-soft);
+      border-radius: 10px;
+      padding: 16px 14px;
+      margin: 6px -14px;
+    }
+
+    .question-title {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 500;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .question-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .option-card:hover {
+      border-color: var(--border-strong);
+      background: #fcfbfa;
+    }
+
+    .option-card.is-selected {
+      border-color: var(--accent);
+      background: var(--soft);
+    }
+
+    .option-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .option-card.is-selected .radio-dot {
+      border-color: var(--accent);
+    }
+
+    .option-card.is-selected .radio-dot::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .option-text {
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .name-block {
+      margin-top: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: var(--font);
+      font-size: 14.5px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--soft);
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #edd2d2;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    .submit-row {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .submit-row .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 15px;
+    }
+
+    .form-error {
+      font-size: 13px;
+      color: var(--danger);
+      margin: 0;
+    }
+
+    .status-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .thank-card {
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .thank-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      color: var(--ok);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .thank-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .thank-body {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .thank-summary {
+      text-align: left;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 0 0 20px;
+      font-size: 13.5px;
+    }
+
+    .thank-summary-row {
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .thank-summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .thank-summary-q {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .thank-summary-a {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .footer-meta {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .text-link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .text-link-btn:hover {
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Admin View */
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .admin-tabs {
+      display: inline-flex;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .admin-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .admin-tab.is-active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 12px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .breakdown-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+
+    .breakdown-title {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 7px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .voter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .voter-chip {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--soft);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Editor */
+    .editor-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+    }
+
+    .question-editor-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fcfbfa;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .question-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .option-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .editor-save-bar {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast-note {
+      font-size: 13px;
+      color: var(--ok);
+    }
+
+    .hint-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef7e6;
+      color: #8b5e14;
+      border: 1px solid #f0deb4;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    /* Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.35);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 22px 18px;
+      }
+      .stats-grid,
+      .editor-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-
-  <!-- ===== Fill view ===== -->
-  <section id="view-fill">
-    <h1 id="fill-title">小调研</h1>
-    <p class="intro" id="fill-intro"></p>
-    <div id="fill-notice"></div>
-    <form id="fill-form" class="hidden">
-      <div id="fill-questions"></div>
-      <div class="namebox">
-        <label for="fill-name">你的名字</label>
-        <input type="text" id="fill-name" maxlength="50" placeholder="怎么称呼你" autocomplete="name">
-      </div>
-      <button type="submit" class="btn" id="fill-submit">提交</button>
-    </form>
-    <div id="fill-done" class="msg hidden">谢谢，已经收到了。</div>
-  </section>
-
-  <!-- ===== Setup / edit view ===== -->
-  <section id="view-edit" class="hidden">
-    <h1>编辑问卷</h1>
-    <div id="setup-box" class="hidden">
-      <p class="intro">第一次使用：先设一个管理口令。以后编辑问卷、看结果都要用它，朋友看不到结果页。</p>
-      <div class="namebox">
-        <label for="setup-pass">管理口令（至少 4 位，自己记好）</label>
-        <input type="password" id="setup-pass" maxlength="64">
+  <div class="page-wrap">
+    <div id="app" class="container">
+      <div class="card">
+        <div class="empty-state">正在加载调研内容...</div>
       </div>
     </div>
-    <div id="edit-locked" class="hidden">
-      <div class="namebox">
-        <label for="edit-pass">输入管理口令</label>
-        <input type="password" id="edit-pass" maxlength="64">
-      </div>
-      <button class="btn" id="edit-unlock">进入编辑</button>
-    </div>
-    <div id="editor" class="hidden">
-      <div class="fieldlabel">问卷标题</div>
-      <input type="text" id="ed-title" maxlength="80">
-      <div class="fieldlabel">开头说明</div>
-      <textarea id="ed-intro" maxlength="300"></textarea>
-      <div class="fieldlabel">问题（全部是单选）</div>
-      <div id="ed-questions"></div>
-      <button class="btn ghost small" id="ed-addq" type="button">＋ 加一个问题</button>
-      <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" id="ed-save" type="button">保存问卷</button>
-        <button class="btn ghost" id="ed-preview" type="button">去填写页看看</button>
-      </div>
-      <p class="small-note" id="ed-saved"></p>
-      <p class="small-note">保存后，把这一页的链接（zhuhong.me/survey）发给朋友就行。朋友看到的就是填写页。</p>
-    </div>
-  </section>
-
-  <!-- ===== Results view ===== -->
-  <section id="view-results" class="hidden">
-    <h1>调研结果</h1>
-    <div id="res-locked" class="hidden">
-      <div class="namebox">
-        <label for="res-pass">输入管理口令</label>
-        <input type="password" id="res-pass" maxlength="64">
-      </div>
-      <button class="btn" id="res-unlock">查看结果</button>
-    </div>
-    <div id="res-body" class="hidden">
-      <p class="intro" id="res-count"></p>
-      <div class="toolbar">
-        <button class="btn ghost small" id="res-refresh" type="button">刷新</button>
-        <button class="btn ghost small" id="res-csv" type="button">导出 CSV</button>
-        <button class="btn danger small" id="res-clear" type="button">清空答卷</button>
-      </div>
-      <div id="res-tallies"></div>
-      <h2>明细</h2>
-      <div class="tablewrap"><table id="res-table"></table></div>
-    </div>
-  </section>
-
-  <div class="foot">
-    <a id="link-fill">填写问卷</a> · <a id="link-edit">编辑问卷</a> · <a id="link-results">查看结果</a>
   </div>
-</div>
 
-<script>
-const API = '/api/survey';
-const $ = (id) => document.getElementById(id);
-let CONFIG = null;         // public config {title, intro, questions:[{id,text,options}]}
-let INITIALIZED = false;
-let RESULTS = null;        // {config, responses}
+  <div id="login-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="modal-card">
+      <h2 id="login-title" class="modal-title">进入隐私总表与编辑后台</h2>
+      <p class="modal-sub">输入管理员口令后即可编辑题目、查看总表并导出数据。</p>
+      <form id="login-form">
+        <input
+          id="login-password"
+          type="password"
+          class="text-input"
+          placeholder="请输入管理员密码"
+          autocomplete="current-password"
+          required
+        />
+        <p id="login-error" class="form-error hidden" style="margin-top:8px;"></p>
+        <div class="modal-actions">
+          <button type="button" id="login-cancel" class="btn btn-secondary btn-sm">取消</button>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-sm">进入后台</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-function adminKey(){ return sessionStorage.getItem('survey_admin') || ''; }
-function setAdminKey(k){ sessionStorage.setItem('survey_admin', k); }
+  <script>
+    (function () {
+      const API_ENDPOINT = '/api/survey';
+      const SESSION_KEY = 'only_survey_admin_token_v1';
 
-async function api(action, opts){
-  opts = opts || {};
-  const headers = Object.assign({}, opts.headers || {});
-  if (opts.body) headers['Content-Type'] = 'application/json';
-  const r = await fetch(API + '?action=' + action, {
-    method: opts.method || 'GET',
-    headers,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { code: j.error, status: r.status });
-  return j;
-}
+      const state = {
+        mode: 'public', // 'public' | 'admin'
+        adminTab: 'summary', // 'summary' | 'editor'
+        survey: null,
+        draftSurvey: null,
+        responses: [],
+        storageMode: 'unknown',
+        isDefaultPassword: false,
+        adminToken: sessionStorage.getItem(SESSION_KEY) || '',
+        answers: {},
+        respondentName: '',
+        submittedReceipt: null,
+        submitting: false,
+        savingEditor: false,
+        errorMessage: '',
+        editorNotice: '',
+        publicError: '',
+        missingQuestionId: '',
+      };
 
-function show(view){
-  ['fill','edit','results'].forEach(v => $('view-' + v).classList.toggle('hidden', v !== view));
-  location.hash = view === 'fill' ? '' : view;
-}
+      const appEl = document.getElementById('app');
+      const loginModalEl = document.getElementById('login-modal');
+      const loginFormEl = document.getElementById('login-form');
+      const loginInputEl = document.getElementById('login-password');
+      const loginErrEl = document.getElementById('login-error');
+      const loginCancelEl = document.getElementById('login-cancel');
+      const loginSubmitEl = document.getElementById('login-submit');
 
-/* ---------- fill ---------- */
-function renderFill(){
-  if (!INITIALIZED || !CONFIG){
-    $('fill-title').textContent = '小调研';
-    $('fill-intro').textContent = '';
-    $('fill-notice').innerHTML = '<div class="msg">这份问卷还在准备中，过一会儿再来。</div>';
-    $('fill-form').classList.add('hidden');
-    return;
-  }
-  $('fill-title').textContent = CONFIG.title;
-  $('fill-intro').textContent = CONFIG.intro || '';
-  $('fill-notice').innerHTML = '';
-  const box = $('fill-questions');
-  box.innerHTML = '';
-  CONFIG.questions.forEach((q, qi) => {
-    const fs = document.createElement('fieldset');
-    fs.className = 'q';
-    const lg = document.createElement('legend');
-    lg.textContent = (qi + 1) + '. ' + q.text;
-    fs.appendChild(lg);
-    q.options.forEach((opt, oi) => {
-      const lab = document.createElement('label');
-      lab.className = 'opt';
-      const inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = q.id; inp.value = oi;
-      lab.appendChild(inp);
-      lab.appendChild(document.createTextNode(opt));
-      fs.appendChild(lab);
-    });
-    box.appendChild(fs);
-  });
-  $('fill-form').classList.remove('hidden');
-  $('fill-done').classList.add('hidden');
-}
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-$('fill-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = $('fill-name').value.trim();
-  if (!name){ alert('最后留个名字吧'); $('fill-name').focus(); return; }
-  const answers = {};
-  for (const q of CONFIG.questions){
-    const sel = document.querySelector('input[name="' + CSS.escape(q.id) + '"]:checked');
-    if (!sel){ alert('还有没选完的题：' + q.text); return; }
-    answers[q.id] = parseInt(sel.value, 10);
-  }
-  const btn = $('fill-submit');
-  btn.disabled = true; btn.textContent = '提交中…';
-  try {
-    await api('submit', { method: 'POST', body: { name, answers } });
-    $('fill-form').classList.add('hidden');
-    $('fill-done').classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (err) {
-    alert('提交失败，请再试一次');
-  } finally {
-    btn.disabled = false; btn.textContent = '提交';
-  }
-});
+      function cloneSurvey(s) {
+        return JSON.parse(JSON.stringify(s));
+      }
 
-/* ---------- editor ---------- */
-let DRAFT = null;
-function newId(){ return 'q' + Date.now().toString(36) + Math.floor(Math.random() * 999); }
+      function formatTime(ts) {
+        if (!ts) return '—';
+        try {
+          return new Date(ts).toLocaleString('zh-CN', {
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          });
+        } catch {
+          return String(ts);
+        }
+      }
 
-function renderEditor(){
-  $('ed-title').value = DRAFT.title || '';
-  $('ed-intro').value = DRAFT.intro || '';
-  const box = $('ed-questions');
-  box.innerHTML = '';
-  DRAFT.questions.forEach((q, qi) => {
-    const card = document.createElement('div');
-    card.className = 'eq';
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.innerHTML = '<span class="small-note">问题 ' + (qi + 1) + '</span>';
-    const spacer = document.createElement('span'); spacer.className = 'grow'; row.appendChild(spacer);
-    const up = document.createElement('button'); up.className = 'iconbtn'; up.type = 'button'; up.textContent = '↑';
-    up.onclick = () => { if (qi > 0){ [DRAFT.questions[qi-1], DRAFT.questions[qi]] = [DRAFT.questions[qi], DRAFT.questions[qi-1]]; syncDraftFromDom(); renderEditor(); } };
-    const down = document.createElement('button'); down.className = 'iconbtn'; down.type = 'button'; down.textContent = '↓';
-    down.onclick = () => { if (qi < DRAFT.questions.length - 1){ [DRAFT.questions[qi+1], DRAFT.questions[qi]] = [DRAFT.questions[qi], DRAFT.questions[qi+1]]; syncDraftFromDom(); renderEditor(); } };
-    const del = document.createElement('button'); del.className = 'iconbtn'; del.type = 'button'; del.textContent = '删除问题';
-    del.onclick = () => { if (confirm('删掉这个问题？')){ syncDraftFromDom(); DRAFT.questions.splice(qi, 1); renderEditor(); } };
-    row.append(up, down, del);
-    card.appendChild(row);
-    const qt = document.createElement('input');
-    qt.type = 'text'; qt.value = q.text; qt.maxLength = 200; qt.placeholder = '问题文字';
-    qt.dataset.qtext = qi;
-    card.appendChild(qt);
-    const optsBox = document.createElement('div');
-    optsBox.style.marginTop = '10px';
-    q.options.forEach((opt, oi) => {
-      const orow = document.createElement('div');
-      orow.className = 'optrow';
-      const oiInput = document.createElement('input');
-      oiInput.type = 'text'; oiInput.value = opt; oiInput.maxLength = 80; oiInput.placeholder = '选项';
-      oiInput.className = 'grow'; oiInput.dataset.qopt = qi + ':' + oi;
-      const odel = document.createElement('button');
-      odel.className = 'iconbtn'; odel.type = 'button'; odel.textContent = '×';
-      odel.onclick = () => { syncDraftFromDom(); DRAFT.questions[qi].options.splice(oi, 1); renderEditor(); };
-      orow.append(oiInput, odel);
-      optsBox.appendChild(orow);
-    });
-    const addOpt = document.createElement('button');
-    addOpt.className = 'iconbtn'; addOpt.type = 'button'; addOpt.textContent = '＋ 选项';
-    addOpt.onclick = () => { syncDraftFromDom(); DRAFT.questions[qi].options.push(''); renderEditor(); };
-    optsBox.appendChild(addOpt);
-    card.appendChild(optsBox);
-    box.appendChild(card);
-  });
-}
+      async function apiRequest(url, options) {
+        const res = await fetch(url, options);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data.error || `请求失败 (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
 
-function syncDraftFromDom(){
-  if (!DRAFT) return;
-  DRAFT.title = $('ed-title').value;
-  DRAFT.intro = $('ed-intro').value;
-  document.querySelectorAll('[data-qtext]').forEach((el) => {
-    const qi = parseInt(el.dataset.qtext, 10);
-    if (DRAFT.questions[qi]) DRAFT.questions[qi].text = el.value;
-  });
-  document.querySelectorAll('[data-qopt]').forEach((el) => {
-    const parts = el.dataset.qopt.split(':');
-    const qi = parseInt(parts[0], 10), oi = parseInt(parts[1], 10);
-    if (DRAFT.questions[qi]) DRAFT.questions[qi].options[oi] = el.value;
-  });
-}
+      async function loadPublicSurvey() {
+        try {
+          const data = await apiRequest(API_ENDPOINT);
+          state.survey = data.survey;
+          state.errorMessage = '';
+          document.title = state.survey?.title || '小调研';
+        } catch (err) {
+          state.errorMessage = err.message || '加载失败，请稍后刷新重试。';
+        }
+        render();
+      }
 
-function openEditor(){
-  show('edit');
-  if (!INITIALIZED){
-    $('setup-box').classList.remove('hidden');
-    $('edit-locked').classList.add('hidden');
-    $('editor').classList.remove('hidden');
-    DRAFT = DRAFT || defaultDraft();
-    renderEditor();
-    return;
-  }
-  if (adminKey()){
-    $('setup-box').classList.add('hidden');
-    $('edit-locked').classList.add('hidden');
-    $('editor').classList.remove('hidden');
-    DRAFT = JSON.parse(JSON.stringify(CONFIG));
-    renderEditor();
-  } else {
-    $('setup-box').classList.add('hidden');
-    $('editor').classList.add('hidden');
-    $('edit-locked').classList.remove('hidden');
-  }
-}
+      async function loadAdminData(token) {
+        const data = await apiRequest(`${API_ENDPOINT}?mode=admin`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        state.survey = data.survey;
+        state.draftSurvey = cloneSurvey(data.survey);
+        state.responses = Array.isArray(data.responses) ? data.responses : [];
+        state.storageMode = data.storageMode || 'unknown';
+        state.isDefaultPassword = Boolean(data.isDefaultPassword);
+        state.adminToken = token;
+        sessionStorage.setItem(SESSION_KEY, token);
+        state.mode = 'admin';
+        document.title = `${state.survey?.title || '小调研'} · 管理后台`;
+      }
 
-$('ed-addq').addEventListener('click', () => {
-  syncDraftFromDom();
-  DRAFT.questions.push({ id: newId(), text: '', options: ['', ''] });
-  renderEditor();
-});
+      function openLoginModal() {
+        loginErrEl.classList.add('hidden');
+        loginErrEl.textContent = '';
+        loginInputEl.value = '';
+        loginModalEl.classList.remove('hidden');
+        setTimeout(() => loginInputEl.focus(), 40);
+      }
 
-$('edit-unlock').addEventListener('click', async () => {
-  const pass = $('edit-pass').value;
-  if (!pass) return;
-  try {
-    await api('results', { headers: { 'x-passcode': pass } }); // cheap auth check
-    setAdminKey(pass);
-    openEditor();
-  } catch (e) { alert('口令不对'); }
-});
+      function closeLoginModal() {
+        loginModalEl.classList.add('hidden');
+      }
 
-$('ed-save').addEventListener('click', async () => {
-  syncDraftFromDom();
-  const clean = {
-    title: DRAFT.title.trim(),
-    intro: DRAFT.intro.trim(),
-    questions: DRAFT.questions
-      .map(q => ({ id: q.id, text: q.text.trim(), options: q.options.map(o => o.trim()).filter(Boolean) }))
-      .filter(q => q.text && q.options.length >= 2),
-  };
-  if (!clean.questions.length){ alert('至少要有一个问题，每个问题至少两个选项'); return; }
-  const btn = $('ed-save'); btn.disabled = true;
-  try {
-    if (!INITIALIZED){
-      const pass = $('setup-pass').value;
-      if (pass.length < 4){ alert('先设一个至少 4 位的管理口令'); btn.disabled = false; return; }
-      await api('setup', { method: 'POST', body: { passcode: pass, config: clean } });
-      setAdminKey(pass);
-      INITIALIZED = true;
-    } else {
-      await api('save', { method: 'POST', headers: { 'x-passcode': adminKey() }, body: { config: clean } });
-    }
-    CONFIG = clean;
-    $('ed-saved').textContent = '已保存 ' + new Date().toLocaleTimeString() + '，可以把链接发给朋友了。';
-    renderFill();
-  } catch (e) {
-    alert('保存失败：' + (e.code || e.message));
-  } finally { btn.disabled = false; }
-});
+      loginCancelEl.addEventListener('click', closeLoginModal);
+      loginModalEl.addEventListener('click', (e) => {
+        if (e.target === loginModalEl) closeLoginModal();
+      });
 
-$('ed-preview').addEventListener('click', () => { syncDraftFromDom(); show('fill'); });
+      loginFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = loginInputEl.value.trim();
+        if (!pw) return;
+        loginSubmitEl.disabled = true;
+        loginSubmitEl.textContent = '验证中...';
+        loginErrEl.classList.add('hidden');
+        try {
+          await loadAdminData(pw);
+          closeLoginModal();
+          render();
+        } catch (err) {
+          loginErrEl.textContent = err.message || '口令验证失败';
+          loginErrEl.classList.remove('hidden');
+        } finally {
+          loginSubmitEl.disabled = false;
+          loginSubmitEl.textContent = '进入后台';
+        }
+      });
 
-/* ---------- results ---------- */
-function openResults(){
-  show('results');
-  if (adminKey()){
-    $('res-locked').classList.add('hidden');
-    loadResults();
-  } else {
-    $('res-body').classList.add('hidden');
-    $('res-locked').classList.remove('hidden');
-  }
-}
+      function renderPublic() {
+        appEl.className = 'container';
 
-$('res-unlock').addEventListener('click', async () => {
-  const pass = $('res-pass').value;
-  if (!pass) return;
-  setAdminKey(pass);
-  const ok = await loadResults(true);
-  if (!ok){ sessionStorage.removeItem('survey_admin'); alert('口令不对'); }
-});
+        if (state.errorMessage && !state.survey) {
+          appEl.innerHTML = `
+            <div class="card">
+              <div class="empty-state">${escapeHtml(state.errorMessage)}</div>
+            </div>
+            <div class="footer-meta">
+              <span></span>
+              <button type="button" class="text-link-btn" id="btn-open-admin">管理</button>
+            </div>
+          `;
+          document.getElementById('btn-open-admin')?.addEventListener('click', openLoginModal);
+          return;
+        }
 
-async function loadResults(fromUnlock){
-  try {
-    RESULTS = await api('results', { headers: { 'x-passcode': adminKey() } });
-    $('res-locked').classList.add('hidden');
-    $('res-body').classList.remove('hidden');
-    renderResults();
-    return true;
-  } catch (e) {
-    if (!fromUnlock) { $('res-body').classList.add('hidden'); $('res-locked').classList.remove('hidden'); }
-    return false;
-  }
-}
+        const survey = state.survey;
+        if (!survey) return;
 
-function renderResults(){
-  const cfg = RESULTS.config, resps = RESULTS.responses;
-  $('res-count').textContent = '共 ' + resps.length + ' 人填写。';
-  const tbox = $('res-tallies');
-  tbox.innerHTML = '';
-  cfg.questions.forEach((q, qi) => {
-    const counts = q.options.map(() => 0);
-    resps.forEach(r => { const v = r.answers[q.id]; if (Number.isInteger(v) && counts[v] !== undefined) counts[v]++; });
-    const h = document.createElement('h2');
-    h.textContent = (qi + 1) + '. ' + q.text;
-    tbox.appendChild(h);
-    q.options.forEach((opt, oi) => {
-      const pct = resps.length ? Math.round(counts[oi] / resps.length * 100) : 0;
-      const p = document.createElement('p');
-      p.className = 'tally';
-      p.textContent = opt + ' —— ' + counts[oi] + ' 人（' + pct + '%）';
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.innerHTML = '<i style="width:' + pct + '%"></i>';
-      tbox.append(p, bar);
-    });
-  });
-  const tbl = $('res-table');
-  tbl.innerHTML = '';
-  const thead = document.createElement('tr');
-  ['名字', '时间'].concat(cfg.questions.map(q => q.text)).forEach(h => {
-    const th = document.createElement('th'); th.textContent = h; thead.appendChild(th);
-  });
-  tbl.appendChild(thead);
-  resps.forEach(r => {
-    const tr = document.createElement('tr');
-    const tdName = document.createElement('td'); tdName.textContent = r.name; tr.appendChild(tdName);
-    const tdTime = document.createElement('td');
-    tdTime.textContent = r.ts ? new Date(r.ts).toLocaleString('zh-CN', { hour12: false }) : '';
-    tr.appendChild(tdTime);
-    cfg.questions.forEach(q => {
-      const td = document.createElement('td');
-      const v = r.answers[q.id];
-      td.textContent = Number.isInteger(v) && q.options[v] ? q.options[v] : '—';
-      tr.appendChild(td);
-    });
-    tbl.appendChild(tr);
-  });
-}
+        if (state.submittedReceipt) {
+          const r = state.submittedReceipt;
+          const summaryRows = survey.questions
+            .map((q) => {
+              const ans = r.answers[q.id] || '';
+              return `
+                <div class="thank-summary-row">
+                  <div class="thank-summary-q">${escapeHtml(q.title)}</div>
+                  <div class="thank-summary-a">${escapeHtml(ans)}</div>
+                </div>
+              `;
+            })
+            .join('');
 
-$('res-refresh').addEventListener('click', () => loadResults());
-$('res-clear').addEventListener('click', async () => {
-  if (!confirm('清空全部答卷？题目不会动，只是删掉已收到的回答。')) return;
-  try {
-    await api('clear', { method: 'POST', headers: { 'x-passcode': adminKey() } });
-    loadResults();
-  } catch (e) { alert('清空失败'); }
-});
-$('res-csv').addEventListener('click', () => {
-  if (!RESULTS) return;
-  const cfg = RESULTS.config;
-  const esc = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-  const lines = [['名字', '时间'].concat(cfg.questions.map(q => q.text)).map(esc).join(',')];
-  RESULTS.responses.forEach(r => {
-    const row = [r.name, r.ts ? new Date(r.ts).toLocaleString('zh-CN', { hour12: false }) : '']
-      .concat(cfg.questions.map(q => { const v = r.answers[q.id]; return Number.isInteger(v) && q.options[v] ? q.options[v] : ''; }));
-    lines.push(row.map(esc).join(','));
-  });
-  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'survey-results.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
+          appEl.innerHTML = `
+            <div class="card">
+              <div class="thank-card">
+                <div class="thank-icon">✓</div>
+                <h1 class="thank-title">谢谢你，${escapeHtml(r.name)}</h1>
+                <p class="thank-body">${escapeHtml(survey.thankYouMessage)}</p>
+                <div class="thank-summary">${summaryRows}</div>
+                <button type="button" id="btn-fill-again" class="btn btn-secondary">再帮别人填一份</button>
+              </div>
+            </div>
+            <div class="footer-meta">
+              <span>${escapeHtml(survey.title)}</span>
+              <button type="button" class="text-link-btn" id="btn-open-admin">管理</button>
+            </div>
+          `;
 
-/* ---------- nav / init ---------- */
-$('link-fill').addEventListener('click', () => { renderFill(); show('fill'); });
-$('link-edit').addEventListener('click', openEditor);
-$('link-results').addEventListener('click', openResults);
+          document.getElementById('btn-fill-again')?.addEventListener('click', () => {
+            state.submittedReceipt = null;
+            state.answers = {};
+            state.respondentName = '';
+            state.publicError = '';
+            state.missingQuestionId = '';
+            render();
+          });
+          document.getElementById('btn-open-admin')?.addEventListener('click', () => {
+            if (state.adminToken) {
+              loadAdminData(state.adminToken).then(render).catch(openLoginModal);
+            } else {
+              openLoginModal();
+            }
+          });
+          return;
+        }
 
-function defaultDraft(){
-  return {
-    title: 'Mac mini 新加坡托管 · 小调研',
-    intro: '想在新加坡家里做 Mac mini 托管，先听听朋友们的真实想法。几个单选题，最后留个名字，谢谢！',
-    questions: [
-      { id: newId(), text: '你现在用 Claude 等 AI 工具，最大的困扰是什么？', options: ['账号被封或担心被封', '网络不稳定、延迟高', '订阅付款不方便', '没什么困扰'] },
-      { id: newId(), text: '如果有一台放在新加坡真实家庭、固定住宅 IP 的 Mac mini（机器你买、归你，我负责托管照看），你会考虑吗？', options: ['会，正是我需要的', '感兴趣，看价格和细节', '暂时不会'] },
-      { id: newId(), text: '机器你更想怎么来？', options: ['自己买了寄过去托管', '直接租一台现成的', '都行，看哪个划算'] },
-      { id: newId(), text: '托管费每月多少你能接受？', options: ['¥699 以内', '¥999 左右', '¥1,499 左右', '¥2,000 以上也可以'] },
-      { id: newId(), text: '你最在意的是哪一点？', options: ['IP 干净、账号稳', '延迟低、用着顺', '价格便宜', '有人照看、机器不出问题'] },
-    ],
-  };
-}
+        const questionsHtml = survey.questions
+          .map((q, idx) => {
+            const selected = state.answers[q.id] || '';
+            const hasErr = state.missingQuestionId === q.id;
+            const optionsHtml = q.options
+              .map((opt, optIdx) => {
+                const isSel = selected === opt;
+                return `
+                  <label class="option-card ${isSel ? 'is-selected' : ''}" data-qid="${escapeHtml(q.id)}" data-opt="${escapeHtml(opt)}">
+                    <input
+                      type="radio"
+                      name="q_${escapeHtml(q.id)}"
+                      value="${escapeHtml(opt)}"
+                      id="q_${escapeHtml(q.id)}_${optIdx}"
+                      ${isSel ? 'checked' : ''}
+                    />
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="option-text">${escapeHtml(opt)}</span>
+                  </label>
+                `;
+              })
+              .join('');
 
-(async function init(){
-  try {
-    const j = await api('config');
-    INITIALIZED = !!j.initialized;
-    CONFIG = j.config;
-  } catch (e) {
-    $('fill-notice').innerHTML = '<div class="msg err">问卷暂时打不开（' + (e.code || '网络问题') + '），请稍后再试。</div>';
-    return;
-  }
-  renderFill();
-  const h = location.hash.replace('#', '');
-  if (h === 'edit') openEditor();
-  else if (h === 'results') openResults();
-})();
-</script>
+            return `
+              <section class="question-block ${hasErr ? 'has-error' : ''}" id="qwrap_${escapeHtml(q.id)}">
+                <h2 class="question-title">
+                  <span class="question-num">0${idx + 1}</span>
+                  <span>${escapeHtml(q.title)}</span>
+                </h2>
+                <div class="options-list" role="radiogroup" aria-label="${escapeHtml(q.title)}">
+                  ${optionsHtml}
+                </div>
+              </section>
+            `;
+          })
+          .join('');
+
+        const bodyHtml = !survey.isOpen
+          ? `<div class="status-banner">这次调研已经暂停收集，感谢关注。</div>`
+          : `
+            <form id="public-survey-form" novalidate>
+              ${questionsHtml}
+              <div class="name-block">
+                <label class="field-label" for="respondent-name">${escapeHtml(survey.nameLabel || '你的名字')}</label>
+                <input
+                  id="respondent-name"
+                  type="text"
+                  class="text-input"
+                  maxlength="80"
+                  value="${escapeHtml(state.respondentName)}"
+                  placeholder="${escapeHtml(survey.namePlaceholder || '怎么称呼你？')}"
+                  required
+                />
+              </div>
+              <div class="submit-row">
+                ${state.publicError ? `<p class="form-error">${escapeHtml(state.publicError)}</p>` : ''}
+                <button type="submit" id="btn-submit-survey" class="btn btn-primary" ${state.submitting ? 'disabled' : ''}>
+                  ${state.submitting ? '提交中...' : '提交回答'}
+                </button>
+              </div>
+            </form>
+          `;
+
+        appEl.innerHTML = `
+          <div class="card">
+            <header class="survey-header">
+              <h1 class="survey-title">${escapeHtml(survey.title)}</h1>
+              ${survey.description ? `<p class="survey-desc">${escapeHtml(survey.description)}</p>` : ''}
+            </header>
+            ${bodyHtml}
+          </div>
+          <div class="footer-meta">
+            <span>共 ${survey.questions.length} 道单选</span>
+            <button type="button" class="text-link-btn" id="btn-open-admin">管理</button>
+          </div>
+        `;
+
+        document.querySelectorAll('.option-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const qid = card.getAttribute('data-qid');
+            const opt = card.getAttribute('data-opt');
+            if (!qid || opt === null) return;
+            state.answers[qid] = opt;
+            if (state.missingQuestionId === qid) {
+              state.missingQuestionId = '';
+              state.publicError = '';
+            }
+            renderPublic();
+          });
+        });
+
+        const nameInput = document.getElementById('respondent-name');
+        if (nameInput) {
+          nameInput.addEventListener('input', (e) => {
+            state.respondentName = e.target.value;
+          });
+        }
+
+        const form = document.getElementById('public-survey-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            for (const q of survey.questions) {
+              if (!state.answers[q.id]) {
+                state.missingQuestionId = q.id;
+                state.publicError = `请先选择「${q.title}」`;
+                renderPublic();
+                document.getElementById(`qwrap_${q.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
+            }
+            const cleanName = state.respondentName.trim();
+            if (!cleanName) {
+              state.missingQuestionId = '';
+              state.publicError = `请填写「${survey.nameLabel || '你的名字'}」`;
+              renderPublic();
+              document.getElementById('respondent-name')?.focus();
+              return;
+            }
+
+            state.submitting = true;
+            state.publicError = '';
+            state.missingQuestionId = '';
+            renderPublic();
+
+            try {
+              await apiRequest(API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: cleanName,
+                  answers: state.answers,
+                }),
+              });
+              state.submittedReceipt = {
+                name: cleanName,
+                answers: { ...state.answers },
+              };
+            } catch (err) {
+              state.publicError = err.message || '提交失败，请重试。';
+            } finally {
+              state.submitting = false;
+              renderPublic();
+            }
+          });
+        }
+
+        document.getElementById('btn-open-admin')?.addEventListener('click', () => {
+          if (state.adminToken) {
+            loadAdminData(state.adminToken).then(render).catch(openLoginModal);
+          } else {
+            openLoginModal();
+          }
+        });
+      }
+
+      function buildTableColumns(survey, responses) {
+        const cols = [];
+        const seen = new Set();
+        for (const q of survey.questions) {
+          cols.push({ id: q.id, title: q.title });
+          seen.add(q.id);
+        }
+        for (const resp of responses) {
+          const snap = resp.questionSnapshot || {};
+          for (const qId of Object.keys(resp.answers || {})) {
+            if (!seen.has(qId)) {
+              seen.add(qId);
+              cols.push({ id: qId, title: snap[qId] || qId });
+            }
+          }
+        }
+        return cols;
+      }
+
+      function exportCsv() {
+        const survey = state.survey;
+        const responses = state.responses;
+        const cols = buildTableColumns(survey, responses);
+        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+        const header = ['序号', '名字', ...cols.map((c) => c.title), '提交时间'];
+        const rows = responses.map((resp, i) => [
+          i + 1,
+          resp.name,
+          ...cols.map((c) => resp.answers?.[c.id] ?? ''),
+          formatTime(resp.submittedAt),
+        ]);
+
+        const csvContent =
+          '\uFEFF' + [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `survey-results-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function renderSummaryTab() {
+        const survey = state.survey;
+        const responses = state.responses;
+        const total = responses.length;
+        const latest = total > 0 ? formatTime(responses[0].submittedAt) : '暂无提交';
+
+        const breakdownHtml = survey.questions
+          .map((q, qIdx) => {
+            const optionBuckets = new Map();
+            for (const opt of q.options) optionBuckets.set(opt, []);
+            for (const resp of responses) {
+              const picked = resp.answers?.[q.id];
+              if (picked) {
+                if (!optionBuckets.has(picked)) optionBuckets.set(picked, []);
+                optionBuckets.get(picked).push(resp.name);
+              }
+            }
+
+            const rowsHtml = Array.from(optionBuckets.entries())
+              .map(([opt, voters]) => {
+                const pct = total > 0 ? Math.round((voters.length / total) * 100) : 0;
+                const chips = voters
+                  .map((v) => `<span class="voter-chip">${escapeHtml(v)}</span>`)
+                  .join('');
+                return `
+                  <div class="bar-row">
+                    <div class="bar-meta">
+                      <span>${escapeHtml(opt)}</span>
+                      <span style="color:var(--muted);flex-shrink:0;">${voters.length} 票 (${pct}%)</span>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width:${pct}%;"></div>
+                    </div>
+                    ${chips ? `<div class="voter-chips">${chips}</div>` : ''}
+                  </div>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="breakdown-card">
+                <h3 class="breakdown-title">0${qIdx + 1}. ${escapeHtml(q.title)}</h3>
+                ${rowsHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        const cols = buildTableColumns(survey, responses);
+        const tableSection =
+          total === 0
+            ? `<div class="table-wrap"><div class="empty-state">还没有朋友提交，点右上角「复制分享链接」发给大家吧。</div></div>`
+            : `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>名字</th>
+                      ${cols.map((c) => `<th>${escapeHtml(c.title)}</th>`).join('')}
+                      <th>提交时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${responses
+                      .map(
+                        (resp, idx) => `
+                          <tr>
+                            <td>${total - idx}</td>
+                            <td style="font-weight:500;white-space:nowrap;">${escapeHtml(resp.name)}</td>
+                            ${cols.map((c) => `<td>${escapeHtml(resp.answers?.[c.id] || '—')}</td>`).join('')}
+                            <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(formatTime(resp.submittedAt))}</td>
+                            <td>
+                              <button type="button" class="text-link-btn btn-del-resp" data-id="${escapeHtml(resp.id)}">删除</button>
+                            </td>
+                          </tr>
+                        `
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+
+        return `
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">累计收到填写</div>
+              <div class="stat-value">${total} 份</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">当前题目数量</div>
+              <div class="stat-value">${survey.questions.length} 题</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">最近提交</div>
+              <div class="stat-value" style="font-size:16px;padding-top:4px;">${escapeHtml(latest)}</div>
+            </div>
+          </div>
+
+          <div class="section-bar">
+            <h2 class="section-heading">各题统计分布</h2>
+            <div class="admin-actions">
+              <button type="button" id="btn-refresh-data" class="btn btn-secondary btn-sm">刷新</button>
+              <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm" ${total === 0 ? 'disabled' : ''}>导出 Excel (.csv)</button>
+              <button type="button" id="btn-clear-all" class="btn btn-danger btn-sm" ${total === 0 ? 'disabled' : ''}>清空全部</button>
+            </div>
+          </div>
+
+          <div class="breakdown-grid">${breakdownHtml}</div>
+
+          <div class="section-bar">
+            <h2 class="section-heading">完整明细总表（仅你可见）</h2>
+          </div>
+          ${tableSection}
+        `;
+      }
+
+      function renderEditorTab() {
+        const d = state.draftSurvey || cloneSurvey(state.survey);
+
+        const questionsHtml = d.questions
+          .map((q, qIdx) => {
+            const optsHtml = q.options
+              .map(
+                (opt, optIdx) => `
+                  <div class="option-editor-row">
+                    <input
+                      type="text"
+                      class="text-input input-opt-text"
+                      data-qidx="${qIdx}"
+                      data-oidx="${optIdx}"
+                      value="${escapeHtml(opt)}"
+                      placeholder="选项 ${optIdx + 1}"
+                    />
+                    ${
+                      q.options.length > 2
+                        ? `<button type="button" class="btn btn-secondary btn-sm btn-del-opt" data-qidx="${qIdx}" data-oidx="${optIdx}" title="删除此选项">×</button>`
+                        : ''
+                    }
+                  </div>
+                `
+              )
+              .join('');
+
+            return `
+              <div class="question-editor-card">
+                <div class="question-editor-head">
+                  <strong style="font-size:13.5px;">第 ${qIdx + 1} 题（单选）</strong>
+                  <div class="admin-actions">
+                    <button type="button" class="btn btn-secondary btn-sm btn-move-q" data-qidx="${qIdx}" data-dir="-1" ${qIdx === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="btn btn-secondary btn-sm btn-move-q" data-qidx="${qIdx}" data-dir="1" ${qIdx === d.questions.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button type="button" class="btn btn-danger btn-sm btn-del-q" data-qidx="${qIdx}" ${d.questions.length <= 1 ? 'disabled' : ''}>删除</button>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  class="text-input input-q-title"
+                  data-qidx="${qIdx}"
+                  value="${escapeHtml(q.title)}"
+                  placeholder="请输入单选题题干"
+                />
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+                  ${optsHtml}
+                </div>
+                <div>
+                  <button type="button" class="btn btn-secondary btn-sm btn-add-opt" data-qidx="${qIdx}">+ 添加选项</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="editor-grid">
+            <label class="switch-row">
+              <div>
+                <div style="font-weight:500;font-size:14px;">收集状态：${d.isOpen ? '正在开放收集' : '已暂停收集'}</div>
+                <div style="font-size:12px;color:var(--muted);">暂停后朋友打开链接只会看到“已暂停收集”提示</div>
+              </div>
+              <input type="checkbox" id="edit-is-open" ${d.isOpen ? 'checked' : ''} style="width:18px;height:18px;cursor:pointer;" />
+            </label>
+
+            <div>
+              <label class="field-label" for="edit-title">调研标题</label>
+              <input id="edit-title" type="text" class="text-input" value="${escapeHtml(d.title)}" placeholder="例如：周末聚会时间统计" />
+            </div>
+
+            <div>
+              <label class="field-label" for="edit-desc">引导说明（可选）</label>
+              <textarea id="edit-desc" class="textarea-input" placeholder="简短告诉朋友这次调研的背景或预计耗时">${escapeHtml(d.description || '')}</textarea>
+            </div>
+
+            <div class="editor-two-col">
+              <div>
+                <label class="field-label" for="edit-name-label">名字输入框标题</label>
+                <input id="edit-name-label" type="text" class="text-input" value="${escapeHtml(d.nameLabel || '你的名字')}" />
+              </div>
+              <div>
+                <label class="field-label" for="edit-name-placeholder">名字框提示语</label>
+                <input id="edit-name-placeholder" type="text" class="text-input" value="${escapeHtml(d.namePlaceholder || '怎么称呼你？')}" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="edit-thanks">提交后的感谢语</label>
+              <input id="edit-thanks" type="text" class="text-input" value="${escapeHtml(d.thankYouMessage || '')}" />
+            </div>
+
+            <div class="section-bar" style="margin:6px 0 0;">
+              <h2 class="section-heading">单选题列表</h2>
+              <button type="button" id="btn-add-q" class="btn btn-secondary btn-sm">+ 添加一道单选题</button>
+            </div>
+
+            ${questionsHtml}
+
+            <div class="editor-save-bar">
+              <div>
+                ${state.editorNotice ? `<span class="toast-note">${escapeHtml(state.editorNotice)}</span>` : ''}
+                ${state.errorMessage ? `<span class="form-error">${escapeHtml(state.errorMessage)}</span>` : ''}
+              </div>
+              <button type="button" id="btn-save-survey" class="btn btn-primary" ${state.savingEditor ? 'disabled' : ''}>
+                ${state.savingEditor ? '正在保存...' : '保存并发布'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindAdminEvents() {
+        document.getElementById('tab-summary')?.addEventListener('click', () => {
+          state.adminTab = 'summary';
+          state.errorMessage = '';
+          render();
+        });
+
+        document.getElementById('tab-editor')?.addEventListener('click', () => {
+          state.adminTab = 'editor';
+          state.draftSurvey = cloneSurvey(state.survey);
+          state.editorNotice = '';
+          state.errorMessage = '';
+          render();
+        });
+
+        document.getElementById('btn-copy-link')?.addEventListener('click', async (e) => {
+          const shareUrl = `${window.location.origin}${window.location.pathname}`;
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            const btn = e.currentTarget;
+            btn.textContent = '已复制分享链接 ✓';
+            setTimeout(() => {
+              btn.textContent = '复制分享链接';
+            }, 1800);
+          } catch {
+            window.prompt('复制下面这个链接发给朋友：', shareUrl);
+          }
+        });
+
+        document.getElementById('btn-back-public')?.addEventListener('click', () => {
+          state.mode = 'public';
+          state.submittedReceipt = null;
+          state.answers = {};
+          render();
+        });
+
+        document.getElementById('btn-logout')?.addEventListener('click', () => {
+          sessionStorage.removeItem(SESSION_KEY);
+          state.adminToken = '';
+          state.responses = [];
+          state.mode = 'public';
+          render();
+        });
+
+        if (state.adminTab === 'summary') {
+          document.getElementById('btn-refresh-data')?.addEventListener('click', async () => {
+            try {
+              await loadAdminData(state.adminToken);
+              render();
+            } catch (err) {
+              if (err.status === 401) {
+                sessionStorage.removeItem(SESSION_KEY);
+                state.adminToken = '';
+                openLoginModal();
+              } else {
+                alert(err.message);
+              }
+            }
+          });
+
+          document.getElementById('btn-export-csv')?.addEventListener('click', exportCsv);
+
+          document.getElementById('btn-clear-all')?.addEventListener('click', async () => {
+            if (!window.confirm('确定清空目前所有的调研提交记录吗？此操作不可撤销。')) return;
+            try {
+              await apiRequest(`${API_ENDPOINT}?all=1`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${state.adminToken}` },
+              });
+              await loadAdminData(state.adminToken);
+              render();
+            } catch (err) {
+              alert(err.message || '清空失败');
+            }
+          });
+
+          document.querySelectorAll('.btn-del-resp').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-id');
+              if (!id || !window.confirm('删除这条提交记录？')) return;
+              try {
+                await apiRequest(`${API_ENDPOINT}?id=${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: { Authorization: `Bearer ${state.adminToken}` },
+                });
+                await loadAdminData(state.adminToken);
+                render();
+              } catch (err) {
+                alert(err.message || '删除失败');
+              }
+            });
+          });
+          return;
+        }
+
+        // Editor events
+        const d = state.draftSurvey;
+        document.getElementById('edit-is-open')?.addEventListener('change', (e) => {
+          d.isOpen = Boolean(e.target.checked);
+          render();
+        });
+        document.getElementById('edit-title')?.addEventListener('input', (e) => {
+          d.title = e.target.value;
+        });
+        document.getElementById('edit-desc')?.addEventListener('input', (e) => {
+          d.description = e.target.value;
+        });
+        document.getElementById('edit-name-label')?.addEventListener('input', (e) => {
+          d.nameLabel = e.target.value;
+        });
+        document.getElementById('edit-name-placeholder')?.addEventListener('input', (e) => {
+          d.namePlaceholder = e.target.value;
+        });
+        document.getElementById('edit-thanks')?.addEventListener('input', (e) => {
+          d.thankYouMessage = e.target.value;
+        });
+
+        document.querySelectorAll('.input-q-title').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const qIdx = Number(inp.getAttribute('data-qidx'));
+            d.questions[qIdx].title = e.target.value;
+          });
+        });
+
+        document.querySelectorAll('.input-opt-text').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const qIdx = Number(inp.getAttribute('data-qidx'));
+            const oIdx = Number(inp.getAttribute('data-oidx'));
+            d.questions[qIdx].options[oIdx] = e.target.value;
+          });
+        });
+
+        document.querySelectorAll('.btn-add-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qIdx = Number(btn.getAttribute('data-qidx'));
+            d.questions[qIdx].options.push(`选项 ${d.questions[qIdx].options.length + 1}`);
+            render();
+          });
+        });
+
+        document.querySelectorAll('.btn-del-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qIdx = Number(btn.getAttribute('data-qidx'));
+            const oIdx = Number(btn.getAttribute('data-oidx'));
+            if (d.questions[qIdx].options.length <= 2) return;
+            d.questions[qIdx].options.splice(oIdx, 1);
+            render();
+          });
+        });
+
+        document.querySelectorAll('.btn-move-q').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qIdx = Number(btn.getAttribute('data-qidx'));
+            const dir = Number(btn.getAttribute('data-dir'));
+            const target = qIdx + dir;
+            if (target < 0 || target >= d.questions.length) return;
+            const tmp = d.questions[qIdx];
+            d.questions[qIdx] = d.questions[target];
+            d.questions[target] = tmp;
+            render();
+          });
+        });
+
+        document.querySelectorAll('.btn-del-q').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qIdx = Number(btn.getAttribute('data-qidx'));
+            if (d.questions.length <= 1) return;
+            d.questions.splice(qIdx, 1);
+            render();
+          });
+        });
+
+        document.getElementById('btn-add-q')?.addEventListener('click', () => {
+          d.questions.push({
+            id: `q_${Date.now().toString(36)}`,
+            title: '新增单选题',
+            options: ['选项 A', '选项 B', '选项 C'],
+          });
+          render();
+        });
+
+        document.getElementById('btn-save-survey')?.addEventListener('click', async () => {
+          state.savingEditor = true;
+          state.editorNotice = '';
+          state.errorMessage = '';
+          render();
+          try {
+            const res = await apiRequest(API_ENDPOINT, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${state.adminToken}`,
+              },
+              body: JSON.stringify({ survey: state.draftSurvey }),
+            });
+            state.survey = res.survey;
+            state.draftSurvey = cloneSurvey(res.survey);
+            state.editorNotice = '已保存并发布 ✓ 朋友们打开链接即可看到最新题目';
+          } catch (err) {
+            state.errorMessage = err.message || '保存失败';
+          } finally {
+            state.savingEditor = false;
+            render();
+          }
+        });
+      }
+
+      function renderAdmin() {
+        appEl.className = 'container container--admin';
+        const defaultHint = state.isDefaultPassword
+          ? `<div class="hint-pill">当前为本地预览默认密码（admin123），部署到 Vercel 请务必设置 SURVEY_ADMIN_PASSWORD 环境变量。</div>`
+          : '';
+
+        appEl.innerHTML = `
+          <div class="card">
+            ${defaultHint}
+            <div class="admin-topbar">
+              <div class="admin-tabs">
+                <button type="button" id="tab-summary" class="admin-tab ${state.adminTab === 'summary' ? 'is-active' : ''}">总表与统计</button>
+                <button type="button" id="tab-editor" class="admin-tab ${state.adminTab === 'editor' ? 'is-active' : ''}">编辑问卷</button>
+              </div>
+              <div class="admin-actions">
+                <button type="button" id="btn-copy-link" class="btn btn-secondary btn-sm">复制分享链接</button>
+                <button type="button" id="btn-back-public" class="btn btn-secondary btn-sm">返回填表页</button>
+                <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">退出</button>
+              </div>
+            </div>
+            ${state.adminTab === 'summary' ? renderSummaryTab() : renderEditorTab()}
+          </div>
+        `;
+
+        bindAdminEvents();
+      }
+
+      function render() {
+        if (state.mode === 'admin' && state.adminToken && state.survey) {
+          renderAdmin();
+        } else {
+          renderPublic();
+        }
+      }
+
+      (async function init() {
+        const params = new URLSearchParams(window.location.search);
+        const wantsAdmin = params.get('admin') === '1';
+
+        if (state.adminToken && wantsAdmin) {
+          try {
+            await loadAdminData(state.adminToken);
+            render();
+            return;
+          } catch {
+            sessionStorage.removeItem(SESSION_KEY);
+            state.adminToken = '';
+          }
+        }
+
+        await loadPublicSurvey();
+        if (wantsAdmin && !state.adminToken) {
+          openLoginModal();
+        }
+      })();
+    })();
+  </script>
 </body>
 </html>
