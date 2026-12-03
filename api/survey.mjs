@@ -196,6 +196,135 @@ function createStorage() {
     };
   }
 
+  const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || '').trim();
+  if (blobToken) {
+    const BLOB_API = 'https://blob.vercel-storage.com';
+    const configPath = 'only-survey/config.json';
+    const respPrefix = 'only-survey/responses/';
+
+    async function blobPut(pathname, bodyStr) {
+      const r = await fetch(`${BLOB_API}/${pathname}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${blobToken}`,
+          'x-api-version': '7',
+          'x-access': 'public',
+          'x-content-type': 'application/json',
+          'x-add-random-suffix': '0',
+          'x-allow-overwrite': '1',
+          'x-cache-control-max-age': '0',
+        },
+        body: bodyStr,
+      });
+      if (!r.ok) {
+        const text = await r.text().catch(() => '');
+        throw new Error(`Vercel Blob put failed (${r.status}): ${text}`);
+      }
+      return r.json();
+    }
+
+    async function blobList(prefix) {
+      const all = [];
+      let cursor = '';
+      do {
+        const qs = `prefix=${encodeURIComponent(prefix)}&limit=1000${
+          cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''
+        }`;
+        const r = await fetch(`${BLOB_API}?${qs}`, {
+          headers: {
+            Authorization: `Bearer ${blobToken}`,
+            'x-api-version': '7',
+          },
+          cache: 'no-store',
+        });
+        if (!r.ok) {
+          const text = await r.text().catch(() => '');
+          throw new Error(`Vercel Blob list failed (${r.status}): ${text}`);
+        }
+        const j = await r.json();
+        if (Array.isArray(j.blobs)) {
+          all.push(...j.blobs);
+        }
+        cursor = j.hasMore && j.cursor ? String(j.cursor) : '';
+      } while (cursor);
+      return all;
+    }
+
+    async function blobDelete(urls) {
+      for (let i = 0; i < urls.length; i += 100) {
+        const batch = urls.slice(i, i + 100);
+        if (batch.length === 0) continue;
+        const r = await fetch(`${BLOB_API}/delete`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${blobToken}`,
+            'x-api-version': '7',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ urls: batch }),
+        });
+        if (!r.ok) {
+          const text = await r.text().catch(() => '');
+          throw new Error(`Vercel Blob delete failed (${r.status}): ${text}`);
+        }
+      }
+    }
+
+    return {
+      mode: 'vercel-blob',
+      async getSurvey() {
+        const blobs = await blobList(configPath);
+        const match = blobs.find((b) => b.pathname === configPath);
+        if (match?.url) {
+          const r = await fetch(`${match.url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) {
+            return r.json();
+          }
+        }
+        const def = createDefaultSurvey();
+        await blobPut(configPath, JSON.stringify(def));
+        return def;
+      },
+      async saveSurvey(survey) {
+        await blobPut(configPath, JSON.stringify(survey));
+      },
+      async getResponses() {
+        const blobs = await blobList(respPrefix);
+        const loaded = await Promise.all(
+          blobs.map(async (b) => {
+            try {
+              const r = await fetch(`${b.url}?t=${Date.now()}`, { cache: 'no-store' });
+              if (!r.ok) return null;
+              return r.json();
+            } catch {
+              return null;
+            }
+          })
+        );
+        return loaded.filter(Boolean);
+      },
+      async appendResponse(entry) {
+        await blobPut(
+          `${respPrefix}${entry.submittedAt}-${entry.id}.json`,
+          JSON.stringify(entry)
+        );
+      },
+      async deleteResponse(id) {
+        const blobs = await blobList(respPrefix);
+        const target = blobs.find((b) => b.pathname?.endsWith(`-${id}.json`));
+        if (!target) return false;
+        await blobDelete([target.url]);
+        return true;
+      },
+      async clearResponses() {
+        const blobs = await blobList(respPrefix);
+        if (blobs.length > 0) {
+          await blobDelete(blobs.map((b) => b.url));
+        }
+      },
+    };
+  }
+
   if (process.env.VERCEL) {
     return null;
   }
@@ -360,7 +489,7 @@ export default async function handler(req, res) {
   if (!storage) {
     sendJson(res, 503, {
       error:
-        '尚未绑定云端存储：请在 Vercel 控制台 → Storage 中创建免费的 Upstash Redis（或 Vercel KV）并关联到当前项目。',
+        '尚未绑定云端存储：请在 Vercel 控制台 → Storage 中创建免费的 Vercel Blob 或 Upstash Redis 并关联到当前项目。',
     });
     return;
   }
@@ -419,7 +548,7 @@ export default async function handler(req, res) {
       }
 
       const entry = {
-        id: `resp-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+        id: `resp-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,
         name,
         answers: cleanAnswers,
         questionSnapshot,
